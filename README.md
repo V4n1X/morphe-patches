@@ -47,7 +47,7 @@ Based on patches from:
 Built on the official [MorpheApp/morphe-patches-template](https://github.com/MorpheApp/morphe-patches-template).
 
 <!-- PATCHES_START EXPANDED -->
-> **[v1.5.0](https://github.com/V4n1X/morphe-patches/releases/tag/v1.5.0)**&nbsp;&nbsp;•&nbsp;&nbsp;`main`&nbsp;&nbsp;•&nbsp;&nbsp;6 patches total
+> **[v1.6.0](https://github.com/V4n1X/morphe-patches/releases/tag/v1.6.0)**&nbsp;&nbsp;•&nbsp;&nbsp;`main`&nbsp;&nbsp;•&nbsp;&nbsp;7 patches total
 <details open>
 <summary>📦 SoundCloud&nbsp;&nbsp;•&nbsp;&nbsp;5 patches</summary>
 <br>
@@ -79,6 +79,21 @@ Built on the official [MorpheApp/morphe-patches-template](https://github.com/Mor
 | 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
 |----------|----------------|-----------|
 | [Disable ads](#disable-ads) | Disables AdMob banner, interstitial and rewarded ads, removes sponsored/promotional banners, and skips advertising consent prompts. |  |
+
+</details>
+
+<details open>
+<summary>📦 Native Camera&nbsp;&nbsp;•&nbsp;&nbsp;1 patch</summary>
+<br>
+
+**🎯 Supported versions:**
+
+| 1.4.8 |
+| :---: |
+
+| 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
+|----------|----------------|-----------|
+| [Unlock Native Camera Pro](#unlock-native-camera-pro) | Unlocks the Native Camera Pro features (10-bit HLG video, Exposure Boost, custom bitrate and the premium experimental settings) by forcing the premium state on at startup. Billing answers cannot revoke it. The PairIP license check is disabled as well, so a re-signed build keeps running instead of being sent back to Play. |  |
 
 </details>
 
