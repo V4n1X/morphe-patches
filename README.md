@@ -5,7 +5,7 @@ Patches for use with [Morphe](https://morphe.software).
 ## ❓ About
 
 A collection of bytecode/resource patches for Android apps, built for the Morphe patcher.
-Supports SoundCloud (`com.soundcloud.android`) and Parcello (`org.parcello`).
+Supports SoundCloud (`com.soundcloud.android`), Parcello (`org.parcello`) and Native Camera (`com.rawcam.app`).
 
 ## 📚 How to use
 
@@ -42,6 +42,7 @@ Based on patches from:
 - [hoo-dles/morphe-patches](https://github.com/hoo-dles/morphe-patches) — AMOLED dark theme, analytics/telemetry patch
 - [kondratjev/morphe-patches](https://github.com/kondratjev/morphe-patches) — Enable SoundCloud Go, consent popup & analytics patches
 - [johninnld/nl-morphe-patches](https://gitlab.com/johninnld/nl-morphe-patches) — SoundCloud Go reference implementation, ad-config handling and plan-transition hooks
+- [WaggBR/Wagg13Patch_Morphe](https://github.com/WaggBR/Wagg13Patch_Morphe) and [heval99/Heval-Morphe-Patches](https://github.com/heval99/Heval-Morphe-Patches) — Native Camera premium and PairIP license-check reference implementations
 
 Built on the official [MorpheApp/morphe-patches-template](https://github.com/MorpheApp/morphe-patches-template).
 
