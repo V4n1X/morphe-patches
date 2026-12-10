@@ -100,7 +100,7 @@ tasks {
         args(jar.get().archiveFile.get().asFile.absolutePath)
     }
 
-    // Used by gradle-semantic-release-plugin.
+    // Used by the semantic-release workflow.
     publish {
         dependsOn("generatePatchesList")
     }
