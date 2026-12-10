@@ -49,6 +49,21 @@ jobs:
           subject-name: 'Morphe Patches ${{ steps.release.outputs.new_release_git_tag }}'
           subject-path: patches/build/libs/patches-*.mpp
 
+      - name: Sync dev after a stable release
+        if: steps.release.outputs.new_release_published == 'true' && github.ref == 'refs/heads/main'
+        env:
+          RELEASE_TAG: ${{ steps.release.outputs.new_release_git_tag }}
+        run: |
+          git fetch --no-tags origin refs/heads/dev:refs/remotes/origin/dev
+          dev_worktree="$RUNNER_TEMP/morphe-release-dev"
+          git worktree add --detach "$dev_worktree" refs/remotes/origin/dev
+          git -C "$dev_worktree" \
+            -c user.name='github-actions[bot]' \
+            -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            merge --no-edit "refs/tags/$RELEASE_TAG"
+          dev_commit="$(git -C "$dev_worktree" rev-parse --verify HEAD)"
+          git push origin "$dev_commit:refs/heads/dev"
+
       # Always verify compilation and regressions when no release was published.
       # This covers non-main/dev branches, chore commits, docs commits, etc.
       - name: Verify build and regression checks
