@@ -1,26 +1,26 @@
 # 🍃 V4n1X Patches
 
-Patches for use with [Morphe](https://morphe.software).
+Android patches for [Morphe](https://morphe.software).
 
-## ❓ About
+**[Add to Morphe](https://morphe.software/add-source?github=V4n1X/morphe-patches)**
 
-A collection of bytecode/resource patches for Android apps, built for the Morphe patcher.
-Supports SoundCloud (`com.soundcloud.android`), Parcello (`org.parcello`) and Native Camera (`com.rawcam.app`).
+To add the source manually, use `https://github.com/V4n1X/morphe-patches` under **Morphe Manager → Sources**.
 
-## 📚 How to use
+## Available patches
 
-Click here to add these patches to Morphe:
+<!-- PATCHES_START -->
+**Bundle:** [v1.6.0](https://github.com/V4n1X/morphe-patches/releases/tag/v1.6.0) · 7 patches
 
-> https://morphe.software/add-source?github=V4n1X/morphe-patches
+| App | Supported versions | Patches |
+| --- | --- | --- |
+| **Native Camera** | `1.4.8` | Unlock Native Camera Pro |
+| **Parcello** | 🧪 `2.2.20` | Disable ads |
+| **SoundCloud** | `2026.11.02-release`<br>`2026.08.26-release`<br>🧪 `2026.09.23-release`<br>`2026.11.20-release` | AMOLED dark theme<br>Disable analytics<br>Disable consent popup<br>Enable SoundCloud Go<br>Material You dynamic theme |
 
-Or manually add this repository URL in Morphe Manager → Sources:
+🧪 Experimental support.
+<!-- PATCHES_END -->
 
-> `https://github.com/V4n1X/morphe-patches`
-
-## 📦 Parcello: Disable ads
-
-Disables advertising, advertising consent prompts and promotional banners in Parcello **2.2.20** (Android 8.0+).
-Preserves tracking, barcode scanning, notifications and purchase entitlements.
+See the [patch catalog](patches-list.json) for descriptions, per-patch compatibility, and options.
 
 ## ⚖️ Disclaimer
 
@@ -45,61 +45,6 @@ Based on patches from:
 - [WaggBR/Wagg13Patch_Morphe](https://github.com/WaggBR/Wagg13Patch_Morphe) and [heval99/Heval-Morphe-Patches](https://github.com/heval99/Heval-Morphe-Patches) — Native Camera premium and PairIP license-check reference implementations
 
 Built on the official [MorpheApp/morphe-patches-template](https://github.com/MorpheApp/morphe-patches-template).
-
-<!-- PATCHES_START EXPANDED -->
-> **[v1.6.0](https://github.com/V4n1X/morphe-patches/releases/tag/v1.6.0)**&nbsp;&nbsp;•&nbsp;&nbsp;`main`&nbsp;&nbsp;•&nbsp;&nbsp;7 patches total
-<details open>
-<summary>📦 SoundCloud&nbsp;&nbsp;•&nbsp;&nbsp;5 patches</summary>
-<br>
-
-**🎯 Supported versions:**
-
-| 2026.11.02-release | 2026.08.26-release | 🧪&nbsp;2026.09.23-release | 2026.11.20-release |
-| :---: | :---: | :---: | :---: |
-
-| 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
-|----------|----------------|-----------|
-| [AMOLED dark theme](#amoled-dark-theme) | Changes the default dark theme to use true blacks for AMOLED screens. |  |
-| [Disable analytics](#disable-analytics) | Disables SoundCloud's analytics. |  |
-| [Disable consent popup](#disable-consent-popup) | Disables the OneTrust consent/cookies popup and collapses banner views. |  |
-| [Enable SoundCloud Go](#enable-soundcloud-go) | Enables the local SoundCloud Go plan controls and the offline_sync, no_audio_ads and hq_audio feature switches, hides Go upsells and fan plan-transition screens, and disables client ad requests and display placements. SoundCloud's servers still decide which streams, downloads and audio quality the account may fetch: high-bitrate audio and encrypted offline copies require a real Go+ subscription. |  |
-| [Material You dynamic theme](#material-you-dynamic-theme) | Applies Android 12+ Material You dynamic accent colors from the system wallpaper palette. |  |
-
-</details>
-
-<details open>
-<summary>📦 Parcello&nbsp;&nbsp;•&nbsp;&nbsp;1 patch</summary>
-<br>
-
-**🎯 Supported versions:**
-
-| 🧪&nbsp;2.2.20 |
-| :---: |
-
-| 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
-|----------|----------------|-----------|
-| [Disable ads](#disable-ads) | Disables AdMob banner, interstitial and rewarded ads, removes sponsored/promotional banners, and skips advertising consent prompts. |  |
-
-</details>
-
-<details open>
-<summary>📦 Native Camera&nbsp;&nbsp;•&nbsp;&nbsp;1 patch</summary>
-<br>
-
-**🎯 Supported versions:**
-
-| 1.4.8 |
-| :---: |
-
-| 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
-|----------|----------------|-----------|
-| [Unlock Native Camera Pro](#unlock-native-camera-pro) | Unlocks the Native Camera Pro features (10-bit HLG video, Exposure Boost, custom bitrate and the premium experimental settings) by forcing the premium state on at startup. Billing answers cannot revoke it. The PairIP license check is disabled as well, so a re-signed build keeps running instead of being sent back to Play. |  |
-
-</details>
-
-<!-- PATCHES_END -->
-
-🧪 Experimental versions still require on-device testing.
 
 ## 🛠️ Building
 
