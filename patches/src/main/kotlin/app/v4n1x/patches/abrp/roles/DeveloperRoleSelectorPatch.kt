@@ -87,9 +87,9 @@ internal const val ROLE_CONTROL_FUNCTION_ID = 22107
 internal const val ROLE_CALLBACK_FUNCTION_ID = 23407
 private const val ROLE_CONTROL_READ_CACHES = 6
 // The borrowed headers belong to smaller functions; these components use
-// registers up to r16 (control) and r7 (callback), including the 9-slot call area.
+// registers up to r16 (control) and r8 (callback), including the 9-slot call area.
 private const val ROLE_CONTROL_FRAME_SIZE = 27
-private const val ROLE_CALLBACK_FRAME_SIZE = 17
+private const val ROLE_CALLBACK_FRAME_SIZE = 18
 
 private const val CYCLIC_MODULE_FUNCTIONS = 6334
 private const val CYCLIC_OPTIONS_MODULE_FUNCTIONS = 6355

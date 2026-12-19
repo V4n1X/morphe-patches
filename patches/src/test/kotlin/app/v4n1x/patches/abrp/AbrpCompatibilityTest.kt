@@ -49,7 +49,7 @@ private val READ_PATTERNS = mapOf(
 )
 
 private val EXPECTED_PATCHED_BUNDLE_SHA256 =
-    "3b6d8f59a1813425e970adb307d04824089056a700bb1fe2350200d8529118ad"
+    "0048e02e46a622e2528d1be437c36547c0f3c28b5d58ddea6b705975e47e3c0b"
 
 private val EXPECTED_DARK_BUNDLE_SHA256 =
     "fb01c705921a988320bfbf59d88a3516ef12809f04d9b54bf29dd4745e198e40"
@@ -240,7 +240,7 @@ private fun testDeveloperRoleSelectorPatch() {
     check(patched[control + 33] == 1.toByte())
     check(patched.u32LE(callback) == patched.u32LE(control) + 580)
     check(patched.u32LE(callback + 12) == 87)
-    check(patched.u32LE(callback + 28) == 17)
+    check(patched.u32LE(callback + 28) == 18)
     check(patched[callback + 32] == 2.toByte())
     check(patched[callback + 33] == 1.toByte())
     val getterOffset = patched.u32LE(callback) + 87
