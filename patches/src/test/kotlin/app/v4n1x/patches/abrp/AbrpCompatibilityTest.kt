@@ -243,6 +243,37 @@ private fun testDeveloperRoleSelectorPatch() {
     check(patched.u32LE(callback + 28) == 18)
     check(patched[callback + 32] == 2.toByte())
     check(patched[callback + 33] == 1.toByte())
+    verifyRoleFunctionBytecode(
+        patched.copyOfRange(patched.u32LE(control), patched.u32LE(control) + 580),
+        patched.u32LE(control + 28),
+        patched[control + 32].toInt() and 0xff,
+        patched[control + 33].toInt() and 0xff,
+        "role control",
+    )
+    verifyRoleFunctionBytecode(
+        patched.copyOfRange(patched.u32LE(callback), patched.u32LE(callback) + 87),
+        patched.u32LE(callback + 28),
+        patched[callback + 32].toInt() and 0xff,
+        patched[callback + 33].toInt() and 0xff,
+        "role callback",
+    )
+    val optionsBody = patched.u32LE(options)
+    check(patched[optionsBody + 0x10f] == 0x2d.toByte()) {
+        "Developer options array length was not extended from 44 to 45."
+    }
+    val optionInsert = (
+        "0206f50a000043040d00" +
+            "9107568b000052060700" +
+            "9107ac36010052060701" +
+            "91071e1b000052060702" +
+            "91074429000052060703" +
+            "45080400568b52060805" +
+            "5a01062c"
+        ).hex()
+    check(patched.copyOfRange(optionsBody + 0x505, optionsBody + 0x505 + optionInsert.size)
+        .contentEquals(optionInsert)) {
+        "Role dropdown option was not inserted with template shape 2805 and Control on slot 5."
+    }
     val getterOffset = patched.u32LE(callback) + 87
     check(patched.copyOfRange(getterOffset, getterOffset + newGetter.length / 2).contentEquals(newGetter.hex()))
     roleGetterIds.forEach { functionId ->
@@ -261,6 +292,93 @@ private fun testDeveloperRoleSelectorPatch() {
     }
     val missing = original.copyOf().also { it.fill(0, 0x125000, 0x125000 + roleGetter.size) }
     expectFailure { patchDeveloperRoleSelectorBundle(missing, "8.0.3") }
+}
+
+private fun verifyRoleFunctionBytecode(
+    code: ByteArray,
+    frameSize: Int,
+    readCacheSize: Int,
+    writeCacheSize: Int,
+    what: String,
+) {
+    var maxReg = -1
+    var maxReadCache = -1
+    var maxWriteCache = -1
+    val starts = HashSet<Int>()
+    val jumps = ArrayList<Pair<Int, Int>>()
+    var pc = 0
+    fun u16(offset: Int) = (code[offset].toInt() and 0xff) or
+        ((code[offset + 1].toInt() and 0xff) shl 8)
+    fun u32(offset: Int) = (code[offset].toInt() and 0xff) or
+        ((code[offset + 1].toInt() and 0xff) shl 8) or
+        ((code[offset + 2].toInt() and 0xff) shl 16) or
+        ((code[offset + 3].toInt() and 0xff) shl 24)
+    while (pc < code.size) {
+        val start = pc
+        starts.add(start)
+        val op = code[pc].toInt() and 0xff
+        fun reg(offset: Int) {
+            maxReg = maxOf(maxReg, code[start + offset].toInt() and 0xff)
+        }
+        val length = when (op) {
+            0x93, 0x95, 0x96, 0x76, 0x3d -> { reg(1); 2 }
+            0x34, 0x40, 0x89, 0xad -> { reg(1); 3 }
+            0x3b -> { reg(1); reg(2); 4 }
+            0x37 -> { reg(1); reg(3); 4 }
+            0x44 -> {
+                reg(1); reg(2)
+                maxReadCache = maxOf(maxReadCache, code[start + 3].toInt() and 0xff)
+                5
+            }
+            0x45 -> {
+                reg(1); reg(2)
+                maxReadCache = maxOf(maxReadCache, code[start + 3].toInt() and 0xff)
+                6
+            }
+            0x4b -> {
+                reg(1); reg(2)
+                maxWriteCache = maxOf(maxWriteCache, code[start + 3].toInt() and 0xff)
+                6
+            }
+            0x6c -> { reg(1); reg(2); reg(3); 4 }
+            0x6e -> { reg(1); reg(2); reg(3); reg(4); 5 }
+            0x6f -> { reg(1); reg(2); reg(3); reg(4); reg(5); 6 }
+            0x84 -> { reg(1); reg(2); 5 }
+            0x91 -> { reg(1); 6 }
+            0x02 -> { reg(1); 10 }
+            0x09 -> { reg(1); 4 }
+            0x52, 0x5a -> { reg(1); reg(2); 4 }
+            0x10 -> { reg(1); reg(2); 3 }
+            0xab -> { reg(1); reg(2); 3 }
+            0xac, 0x17 -> { reg(1); reg(2); reg(3); 4 }
+            0xb1 -> {
+                reg(2)
+                jumps.add(start to start + (code[start + 1].toInt() and 0xff))
+                3
+            }
+            0xb7 -> {
+                reg(5)
+                jumps.add(start to start + u32(start + 1))
+                8
+            }
+            else -> error("Unsupported Hermes opcode 0x${op.toString(16)} in $what bytecode")
+        }
+        pc += length
+    }
+    check(pc == code.size) { "$what bytecode decoder ended at $pc instead of ${code.size}." }
+    check(maxReg >= 0 && frameSize >= maxReg + 10) {
+        "$what frameSize $frameSize is too small for highest register r$maxReg " +
+            "(9-slot call area requires >= ${maxReg + 10})."
+    }
+    check(readCacheSize > maxReadCache) {
+        "$what readCacheSize $readCacheSize does not cover read cache index $maxReadCache."
+    }
+    check(writeCacheSize > maxWriteCache) {
+        "$what writeCacheSize $writeCacheSize does not cover write cache index $maxWriteCache."
+    }
+    jumps.forEach { (from, target) ->
+        check(target in starts) { "$what jump at $from targets non-instruction offset $target." }
+    }
 }
 
 private fun ByteArray.u32LE(offset: Int): Int =

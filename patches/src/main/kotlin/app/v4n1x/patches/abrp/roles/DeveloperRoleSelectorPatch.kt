@@ -324,10 +324,12 @@ internal fun patchDeveloperRoleSelectorBundle(input: ByteArray, version: String)
  *
  * Existing developer fields such as Routing engine, Place search provider or
  * realtimeTrafficSource are left untouched. The `devel` override still exposes
- * developer-only app UI, but the developerSettings object is omitted from route
- * plan requests because ABRP's backend rejects it for accounts without the
- * server-side developer role. The override is stored in `globalThis.role`, so
- * it lasts for the current app process and resets on a cold start.
+ * developer-only app UI, but while this patch is enabled the developerSettings
+ * object is omitted from route plan requests for every account (including real
+ * server-side developers), because ABRP's backend rejects it for accounts
+ * without the server-side developer role. The override is stored in
+ * `globalThis.role`, so it lasts for the current app process and resets on a
+ * cold start.
  */
 @Suppress("unused")
 val developerRoleSelectorPatch = resourcePatch(
@@ -337,7 +339,8 @@ val developerRoleSelectorPatch = resourcePatch(
         "premium = Premium role; admin = Premium role (admin); a5 = ABRP 5 feature selector; " +
         "tester = tester role; devel = developer role UI; auto = auto-tester role; referral = referral role. " +
         "The override applies to the current app process and resets on cold start without overwriting " +
-        "any existing developer setting.",
+        "any existing developer setting. While the patch is enabled, route plan requests omit " +
+        "developerSettings for all accounts.",
     default = false,
 ) {
     compatibleWith(COMPATIBILITY_ABRP_EXPERIMENTAL)

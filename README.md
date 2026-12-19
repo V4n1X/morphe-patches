@@ -38,7 +38,7 @@ The optional experimental **Developer role selector** patch adds a **Developer /
 | `auto` | Enables the auto-tester role (`isAutoTesterUserSelector`). |
 | `referral` | Enables referral features (`isReferralUserSelector`). |
 
-The selected override applies to the current app process and resets to `Default` on a cold start. Route planning omits `developerSettings`, so selecting `devel` does not break ABRP's planner.
+The selected override applies to the current app process and resets to `Default` on a cold start. While the patch is enabled, route plan requests omit `developerSettings` for all accounts (including server-side developers), so selecting `devel` does not break ABRP's planner.
 
 ## ⚖️ Disclaimer
 
