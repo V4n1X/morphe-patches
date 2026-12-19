@@ -1,3 +1,9 @@
+## [1.7.1](https://github.com/V4n1X/morphe-patches/compare/v1.7.0...v1.7.1) (2026-12-19)
+
+### 🐛 Bug Fixes
+
+* **abrp:** make developer role selector a working dropdown ([2c895b5](https://github.com/V4n1X/morphe-patches/commit/2c895b5d2ff6b71a0bcfd4d05c49662462d20045))
+
 ## [1.7.0](https://github.com/V4n1X/morphe-patches/compare/v1.6.0...v1.7.0) (2026-12-18)
 
 ### ✨ New Features
