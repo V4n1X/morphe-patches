@@ -9,7 +9,7 @@ To add the source manually, use `https://github.com/V4n1X/morphe-patches` under 
 ## Available patches
 
 <!-- PATCHES_START -->
-**Bundle:** [v1.7.1](https://github.com/V4n1X/morphe-patches/releases/tag/v1.7.1) · 13 patches
+**Bundle:** [v1.7.2](https://github.com/V4n1X/morphe-patches/releases/tag/v1.7.2) · 13 patches
 
 | App | Supported versions | Patches |
 | --- | --- | --- |
