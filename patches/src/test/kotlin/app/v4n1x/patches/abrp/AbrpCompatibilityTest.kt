@@ -49,7 +49,7 @@ private val READ_PATTERNS = mapOf(
 )
 
 private val EXPECTED_PATCHED_BUNDLE_SHA256 =
-    "1402348e7396a9c20e315402e18280c02c7ab6194e39f7f860b179e37e3633e1"
+    "3b6d8f59a1813425e970adb307d04824089056a700bb1fe2350200d8529118ad"
 
 private val EXPECTED_DARK_BUNDLE_SHA256 =
     "fb01c705921a988320bfbf59d88a3516ef12809f04d9b54bf29dd4745e198e40"
@@ -159,9 +159,9 @@ private fun testHermesBundlePatch() {
 }
 
 private fun testDeveloperRoleSelectorPatch() {
-    val roleGetter = (
+    val roleGetterHex =
         "89010144010100d745020101a8889400160002009301b1090045010202708a7601"
-        ).hex()
+    val roleGetter = roleGetterHex.hex()
     val branch = "9418b4b300000010441b152aa4451a20".hex()
     val size = 0x140000
     val original = ByteArray(size)
@@ -187,30 +187,38 @@ private fun testDeveloperRoleSelectorPatch() {
     val callbackHeader = controlHeader + 36
     val donorControlHeader = callbackHeader + 36
     val donorCallbackHeader = donorControlHeader + 36
+    val roleGetterIds = intArrayOf(17192, 17195, 17197, 17199, 17203, 17205, 17223)
     setLargeHeader(6334, moduleHeader, 0x110000, 0xdc1)
     setLargeHeader(6355, optionsHeader, 0x111000, 0x523)
     setLargeHeader(22107, controlHeader, 0x112000, 0x10)
     setLargeHeader(23407, callbackHeader, 0x113000, 0x10)
     setLargeHeader(41719, donorControlHeader, 0x114000, 0x10)
     setLargeHeader(60816, donorCallbackHeader, 0x115000, 0x10)
+    roleGetterIds.forEachIndexed { index, functionId ->
+        val getterHeader = donorCallbackHeader + 36 + index * 36
+        setLargeHeader(functionId, getterHeader, 0x125000, 0x21)
+        header.putInt(getterHeader + 32, 0x5000003)
+    }
     original[0x110000 + 0xdc1 - 2] = 0x76
     original[0x110000 + 0xdc1 - 1] = 0x01
     bytesOf("09012c00").copyInto(original, 0x111000 + 0x10d)
     roleGetter.copyInto(original, 0x125000)
     branch.copyInto(original, 0x126000)
+    bytesOf("100b07b3100b01070e14848052070e00100b07").copyInto(original, 0x127000)
     original.sha1(0, size - 20).copyInto(original, size - 20)
 
     val patched = patchDeveloperRoleSelectorBundle(original, "8.0.3")
-    val added = (0xdc1 + 14) + (0x523 + 64) + 119 + 55
+    val newGetter = "3d0045000003568bb305007600$roleGetterHex"
+    val added = (0xdc1 + 14) + (0x523 + 64) + 580 + 87 + newGetter.length / 2
     check(patched.size == original.size + added)
     check(patched.u32LE(32) == patched.size)
     check(patched.u32LE(108) == 0x130000 + added)
-    check(patched.copyOfRange(0x125000, 0x125000 + roleGetter.size).contentEquals(
-        ("3d0045000000568bb109009100511101007600" + "0000000000000000000000000000").hex(),
-    )) { "Role list getter was not replaced with the global role override." }
     check(patched.copyOfRange(0x126000, 0x126010).contentEquals(
         "9418941894189418441b152aa4451a20".hex(),
     )) { "Settings developer options condition was not relaxed." }
+    check(patched.copyOfRange(0x127000, 0x127013).contentEquals(
+        ("960baf11" + "00".repeat(15)).hex(),
+    )) { "Route plan developer settings branch was not skipped." }
 
     fun largeHeader(functionId: Int): Int {
         val small = 0x80 + functionId * 12
@@ -226,9 +234,25 @@ private fun testDeveloperRoleSelectorPatch() {
     check(patched.u32LE(options) == 0x130000 + 0xdc1 + 14)
     check(patched.u32LE(options + 12) == 0x523 + 64)
     check(patched.u32LE(control) == 0x130000 + (0xdc1 + 14) + (0x523 + 64))
-    check(patched.u32LE(control + 12) == 119)
-    check(patched.u32LE(callback) == patched.u32LE(control) + 119)
-    check(patched.u32LE(callback + 12) == 55)
+    check(patched.u32LE(control + 12) == 580)
+    check(patched.u32LE(control + 28) == 27)
+    check(patched[control + 32] == 6.toByte())
+    check(patched[control + 33] == 1.toByte())
+    check(patched.u32LE(callback) == patched.u32LE(control) + 580)
+    check(patched.u32LE(callback + 12) == 87)
+    check(patched.u32LE(callback + 28) == 17)
+    check(patched[callback + 32] == 2.toByte())
+    check(patched[callback + 33] == 1.toByte())
+    val getterOffset = patched.u32LE(callback) + 87
+    check(patched.copyOfRange(getterOffset, getterOffset + newGetter.length / 2).contentEquals(newGetter.hex()))
+    roleGetterIds.forEach { functionId ->
+        val getterHeader = largeHeader(functionId)
+        check(patched.u32LE(getterHeader) == getterOffset)
+        check(patched.u32LE(getterHeader + 12) == newGetter.length / 2)
+        check(patched[getterHeader + 32] == 4.toByte()) {
+            "Role getter property cache count was not increased for function #$functionId."
+        }
+    }
     check(patched.sha1(0, patched.size - 20).contentEquals(patched.copyOfRange(patched.size - 20, patched.size))) {
         "Patched Hermes footer was not refreshed."
     }

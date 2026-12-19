@@ -23,6 +23,23 @@ To add the source manually, use `https://github.com/V4n1X/morphe-patches` under 
 
 See the [patch catalog](patches-list.json) for descriptions, per-patch compatibility, and options.
 
+### ABRP Developer role selector options
+
+The optional experimental **Developer role selector** patch adds a **Developer / Role** dropdown to ABRP's Developer options:
+
+| Option | Meaning |
+| --- | --- |
+| `Default` | Uses the signed-in account's ABRP roles (no local override). |
+| `premium` | Grants ABRP's Premium role (`isPremiumUserSelector`). |
+| `admin` | ABRP also treats the admin role as Premium. |
+| `a5` | Shows ABRP 5 features (`showAbrp5FeatureSelector`). |
+| `tester` | Enables the tester role (`isTesterUserSelector`). |
+| `devel` | Enables developer role UI (`hasDeveloperRoleSelector` / `isDeveloperUserSelector`). |
+| `auto` | Enables the auto-tester role (`isAutoTesterUserSelector`). |
+| `referral` | Enables referral features (`isReferralUserSelector`). |
+
+The selected override applies to the current app process and resets to `Default` on a cold start. Route planning omits `developerSettings`, so selecting `devel` does not break ABRP's planner.
+
 ## ⚖️ Disclaimer
 
 This project is provided for **educational purposes only**. The patches are intended to help developers
