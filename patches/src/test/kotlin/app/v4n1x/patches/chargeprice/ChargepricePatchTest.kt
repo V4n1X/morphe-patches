@@ -169,6 +169,7 @@ private fun testOriginalPackage(packageFile: File) = runBlocking {
             }
         }
         verifyPremiumProducts(checkNotNull(classes["Lke7;"]) { "Chargeprice persistence class Lke7 not found." })
+        verifyPremiumProductsSetter(checkNotNull(classes["Lke7;"]) { "Chargeprice persistence class Lke7 not found." })
         verifyPremiumFlag(checkNotNull(classes["Lke7;"]) { "Chargeprice persistence class Lke7 not found." })
         verifyImpressionTracking(checkNotNull(classes[IMPRESSION_TRACKING_CLASS]) {
             "Chargeprice impression tracking class not found."
@@ -211,6 +212,41 @@ private fun verifyPremiumProducts(clazz: ClassDef) {
     check(branchAddress + branch.codeOffset == returnAddress) {
         "Product getter contains-guard branch does not target the return instruction " +
             "(branch=0x${branchAddress.toString(16)}, offset=${branch.codeOffset}, return=0x${returnAddress.toString(16)})."
+    }
+}
+
+private fun verifyPremiumProductsSetter(clazz: ClassDef) {
+    val method = clazz.methods.single {
+        it.name == "u" && it.returnType == "V" &&
+            it.parameterTypes.map(CharSequence::toString) == listOf("Ljava/util/List;")
+    }
+    val instructions = method.implementation!!.instructions.toList()
+    val serializeIndex = instructions.indexOfLast { instruction ->
+        val reference = (instruction as? ReferenceInstruction)?.reference
+        reference is MethodReference && reference.definingClass == "Le51;" && reference.name == "l1"
+    }
+    check(serializeIndex >= 5) { "Product setter has no serialisation call for the premium injection." }
+    val tail = instructions.subList(serializeIndex - 5, serializeIndex)
+    check(tail.map { it.opcode } == listOf(
+        Opcode.SGET_OBJECT,
+        Opcode.INVOKE_VIRTUAL,
+        Opcode.MOVE_RESULT,
+        Opcode.IF_NEZ,
+        Opcode.INVOKE_VIRTUAL,
+    )) { "Product setter was not patched before serialisation: ${tail.map { it.opcode }}" }
+    val product = (tail[0] as ReferenceInstruction).reference as FieldReference
+    check(product.definingClass == PREMIUM_PRODUCT_CLASS && product.name == "MOBILE_PREMIUM")
+    val contains = (tail[1] as ReferenceInstruction).reference as MethodReference
+    check(contains.definingClass == "Ljava/util/ArrayList;" && contains.name == "contains")
+    val add = (tail[4] as ReferenceInstruction).reference as MethodReference
+    check(add.definingClass == "Ljava/util/ArrayList;" && add.name == "add")
+    val branchIndex = serializeIndex - 2
+    val branchAddress = instructions.take(branchIndex).sumOf { it.codeUnits }
+    val branch = instructions[branchIndex] as OffsetInstruction
+    val serializeAddress = instructions.take(serializeIndex).sumOf { it.codeUnits }
+    check(branchAddress + branch.codeOffset == serializeAddress) {
+        "Product setter contains-guard branch does not target serialisation " +
+            "(branch=0x${branchAddress.toString(16)}, offset=${branch.codeOffset}, serialize=0x${serializeAddress.toString(16)})."
     }
 }
 

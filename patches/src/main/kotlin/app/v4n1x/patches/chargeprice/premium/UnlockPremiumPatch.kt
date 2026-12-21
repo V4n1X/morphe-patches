@@ -9,6 +9,8 @@ import app.v4n1x.patches.chargeprice.shared.Constants.COMPATIBILITY_CHARGEPRICE
 import app.v4n1x.patches.chargeprice.shared.Constants.SUPPORTED_CHARGEPRICE_VERSIONS
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
+import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 
 /**
  * Chargeprice 4.4.0 exposed premium through `SecurePreferencesImpl.getSettingsProducts()`.
@@ -66,6 +68,34 @@ val unlockPremiumPatch = bytecodePatch(
                 invoke-virtual {v0, v2}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
             """.trimIndent(),
             ExternalLabel("already_present", productsMethod.getInstruction(returnIndex)),
+        )
+
+        // Settings sync writes the backend product list via ke7.u(List). When the backend
+        // returns a list, that write replaces the locally injected product, so add it to the
+        // list that is about to be serialised. v1 holds the serialisation list, v2/v3 are
+        // free after the product conversion loop.
+        val setterMethod = PremiumProductsSetterFingerprint.method
+        val setterImplementation = checkNotNull(setterMethod.implementation) {
+            "Chargeprice product setter has no implementation."
+        }
+        val setterInstructions = setterImplementation.instructions.toList()
+        val serializeIndex = setterInstructions.indexOfLast { instruction ->
+            val reference = (instruction as? ReferenceInstruction)?.reference
+            reference is MethodReference && reference.definingClass == "Le51;" && reference.name == "l1"
+        }
+        check(serializeIndex >= 0 && setterImplementation.registerCount >= 4) {
+            "Unexpected Chargeprice product setter layout."
+        }
+        setterMethod.addInstructionsWithLabels(
+            serializeIndex,
+            """
+                sget-object v2, Lfr/chargeprice/core/internal/model/local/user/UserSettings${'$'}Product;->MOBILE_PREMIUM:Lfr/chargeprice/core/internal/model/local/user/UserSettings${'$'}Product;
+                invoke-virtual {v1, v2}, Ljava/util/ArrayList;->contains(Ljava/lang/Object;)Z
+                move-result v3
+                if-nez v3, :already_present
+                invoke-virtual {v1, v2}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
+            """.trimIndent(),
+            ExternalLabel("already_present", setterMethod.getInstruction(serializeIndex)),
         )
 
         // ke7.n() has 3 registers (p0 = v2), so v0 is free at method entry.
