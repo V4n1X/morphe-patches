@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-19T18:35:24",
-  "description": "## [1.7.2](https://github.com/V4n1X/morphe-patches/compare/v1.7.1...v1.7.2) (2026-12-19)\n\n### 🐛 Bug Fixes\n\n* **abrp:** size role callback frame for its highest register ([6049fd2](https://github.com/V4n1X/morphe-patches/commit/6049fd23dab5f72865aba1d9d77042603b4f0943))",
-  "download_url": "https://github.com/V4n1X/morphe-patches/releases/download/v1.7.2/patches-1.7.2.mpp",
+  "created_at": "2026-12-21T01:40:48",
+  "description": "## [1.8.0](https://github.com/V4n1X/morphe-patches/compare/v1.7.2...v1.8.0) (2026-12-21)\n\n### ✨ New Features\n\n* **chargeprice:** add 4.5.1 and 4.5.2 patches ([633a1ba](https://github.com/V4n1X/morphe-patches/commit/633a1bad74e3cdd65711829d5df20cb8f784f4fb))",
+  "download_url": "https://github.com/V4n1X/morphe-patches/releases/download/v1.8.0/patches-1.8.0.mpp",
   "signature_download_url": "",
-  "version": "1.7.2"
+  "version": "1.8.0"
 }

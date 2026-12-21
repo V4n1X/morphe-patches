@@ -1,3 +1,9 @@
+## [1.8.0](https://github.com/V4n1X/morphe-patches/compare/v1.7.2...v1.8.0) (2026-12-21)
+
+### ✨ New Features
+
+* **chargeprice:** add 4.5.1 and 4.5.2 patches ([633a1ba](https://github.com/V4n1X/morphe-patches/commit/633a1bad74e3cdd65711829d5df20cb8f784f4fb))
+
 ## [1.7.2](https://github.com/V4n1X/morphe-patches/compare/v1.7.1...v1.7.2) (2026-12-19)
 
 ### 🐛 Bug Fixes
