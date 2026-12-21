@@ -1,3 +1,9 @@
+## [1.8.4](https://github.com/V4n1X/morphe-patches/compare/v1.8.3...v1.8.4) (2026-12-21)
+
+### 🐛 Bug Fixes
+
+* **chargeprice:** route product list branches through premium injection ([99aeed3](https://github.com/V4n1X/morphe-patches/commit/99aeed372348211151b8ae4e0a3bf7a984172627))
+
 ## [1.8.3](https://github.com/V4n1X/morphe-patches/compare/v1.8.2...v1.8.3) (2026-12-21)
 
 ### 🐛 Bug Fixes
