@@ -72,8 +72,12 @@ val unlockPremiumPatch = bytecodePatch(
 
         // Settings sync writes the backend product list via ke7.u(List). When the backend
         // returns a list, that write replaces the locally injected product, so add it to the
-        // list that is about to be serialised. v1 holds the serialisation list, v2/v3 are
-        // free after the product conversion loop.
+        // list that is about to be serialised. Unlike the getter, that list holds the products'
+        // String values (the loop above maps each product through getValue()), so the premium
+        // product's value must be added, not the enum itself. At that point v1 holds the
+        // serialisation list, v0 the settings key and v3 the editor (all still needed for
+        // putStringSet/apply); v2 (conversion temp) and v4 (iterator, overwritten by the
+        // serialised set) are dead.
         val setterMethod = PremiumProductsSetterFingerprint.method
         val setterImplementation = checkNotNull(setterMethod.implementation) {
             "Chargeprice product setter has no implementation."
@@ -83,16 +87,18 @@ val unlockPremiumPatch = bytecodePatch(
             val reference = (instruction as? ReferenceInstruction)?.reference
             reference is MethodReference && reference.definingClass == "Le51;" && reference.name == "l1"
         }
-        check(serializeIndex >= 0 && setterImplementation.registerCount >= 4) {
-            "Unexpected Chargeprice product setter layout."
+        check(serializeIndex >= 0 && setterImplementation.registerCount == 5) {
+            "Unexpected Chargeprice product setter layout: registers=${setterImplementation.registerCount}."
         }
         setterMethod.addInstructionsWithLabels(
             serializeIndex,
             """
                 sget-object v2, Lfr/chargeprice/core/internal/model/local/user/UserSettings${'$'}Product;->MOBILE_PREMIUM:Lfr/chargeprice/core/internal/model/local/user/UserSettings${'$'}Product;
+                invoke-virtual {v2}, Lfr/chargeprice/core/internal/model/local/user/UserSettings${'$'}Product;->getValue()Ljava/lang/String;
+                move-result-object v2
                 invoke-virtual {v1, v2}, Ljava/util/ArrayList;->contains(Ljava/lang/Object;)Z
-                move-result v3
-                if-nez v3, :already_present
+                move-result v4
+                if-nez v4, :already_present
                 invoke-virtual {v1, v2}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
             """.trimIndent(),
             ExternalLabel("already_present", setterMethod.getInstruction(serializeIndex)),
