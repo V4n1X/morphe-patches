@@ -7,9 +7,14 @@ import app.morphe.patcher.patch.bytecodePatch
 import app.morphe.patcher.util.smali.ExternalLabel
 import app.v4n1x.patches.chargeprice.shared.Constants.COMPATIBILITY_CHARGEPRICE
 import app.v4n1x.patches.chargeprice.shared.Constants.SUPPORTED_CHARGEPRICE_VERSIONS
+import com.android.tools.smali.dexlib2.Format
 import com.android.tools.smali.dexlib2.Opcode
+import com.android.tools.smali.dexlib2.builder.MutableMethodImplementation
+import com.android.tools.smali.dexlib2.builder.instruction.BuilderInstruction21t
+import com.android.tools.smali.dexlib2.iface.instruction.OffsetInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.formats.Instruction21t
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 
 /**
@@ -58,6 +63,13 @@ val unlockPremiumPatch = bytecodePatch(
         check(returnRegister == 0 && productsImplementation.registerCount == 4) {
             "Unexpected Chargeprice product getter register layout: return=v$returnRegister, registers=${productsImplementation.registerCount}."
         }
+        // The original loop-exit branch targets the return-object, so inserting before the
+        // return would leave the injected block unreachable. Capture those branches first and
+        // retarget them to the start of the injected block after insertion.
+        val branchesToReturn = productsImplementation.branchIndicesTargeting(returnIndex)
+        check(branchesToReturn.isNotEmpty()) {
+            "Chargeprice product getter has no branch to its return-object."
+        }
         productsMethod.addInstructionsWithLabels(
             returnIndex,
             """
@@ -69,6 +81,7 @@ val unlockPremiumPatch = bytecodePatch(
             """.trimIndent(),
             ExternalLabel("already_present", productsMethod.getInstruction(returnIndex)),
         )
+        productsImplementation.redirectBranchesTo(branchesToReturn, returnIndex)
 
         // Settings sync writes the backend product list via ke7.u(List). When the backend
         // returns a list, that write replaces the locally injected product, so add it to the
@@ -90,6 +103,12 @@ val unlockPremiumPatch = bytecodePatch(
         check(serializeIndex >= 0 && setterImplementation.registerCount == 5) {
             "Unexpected Chargeprice product setter layout: registers=${setterImplementation.registerCount}."
         }
+        // As in the getter, the original loop-exit branch targets the serialisation call.
+        // Retarget it to the injected block so the premium value is added on every path.
+        val branchesToSerialize = setterImplementation.branchIndicesTargeting(serializeIndex)
+        check(branchesToSerialize.isNotEmpty()) {
+            "Chargeprice product setter has no branch to its serialisation call."
+        }
         setterMethod.addInstructionsWithLabels(
             serializeIndex,
             """
@@ -103,6 +122,7 @@ val unlockPremiumPatch = bytecodePatch(
             """.trimIndent(),
             ExternalLabel("already_present", setterMethod.getInstruction(serializeIndex)),
         )
+        setterImplementation.redirectBranchesTo(branchesToSerialize, serializeIndex)
 
         // ke7.n() has 3 registers (p0 = v2), so v0 is free at method entry.
         val premiumFlagMethod = LocalPremiumFlagFingerprint.method
@@ -113,6 +133,34 @@ val unlockPremiumPatch = bytecodePatch(
                 const/4 v0, 0x1
                 return v0
             """.trimIndent(),
+        )
+    }
+}
+
+private fun MutableMethodImplementation.branchIndicesTargeting(targetIndex: Int): List<Int> {
+    val current = instructions.toList()
+    val targetAddress = current.take(targetIndex).sumOf { it.codeUnits }
+    var address = 0
+    return buildList {
+        current.forEachIndexed { index, instruction ->
+            if (instruction is OffsetInstruction && address + instruction.codeOffset == targetAddress) {
+                add(index)
+            }
+            address += instruction.codeUnits
+        }
+    }
+}
+
+private fun MutableMethodImplementation.redirectBranchesTo(branchIndices: List<Int>, targetIndex: Int) {
+    val target = newLabelForIndex(targetIndex)
+    branchIndices.forEach { index ->
+        val branch = instructions[index]
+        check(branch.opcode.format == Format.Format21t) {
+            "Unexpected Chargeprice branch format: ${branch.opcode.format}."
+        }
+        replaceInstruction(
+            index,
+            BuilderInstruction21t(branch.opcode, (branch as Instruction21t).registerA, target),
         )
     }
 }

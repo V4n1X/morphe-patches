@@ -215,6 +215,12 @@ private fun verifyPremiumProducts(clazz: ClassDef) {
         "Product getter contains-guard branch does not target the return instruction " +
             "(branch=0x${branchAddress.toString(16)}, offset=${branch.codeOffset}, return=0x${returnAddress.toString(16)})."
     }
+    checkInjectionReachable(
+        instructions,
+        injectionStartIndex = returnIndex - 5,
+        skippedTargetIndex = returnIndex,
+        description = "Product getter",
+    )
 }
 
 private fun verifyPremiumProductsSetter(clazz: ClassDef) {
@@ -280,6 +286,35 @@ private fun verifyPremiumProductsSetter(clazz: ClassDef) {
         "Product setter contains-guard branch does not target serialisation " +
             "(branch=0x${branchAddress.toString(16)}, offset=${branch.codeOffset}, serialize=0x${serializeAddress.toString(16)})."
     }
+    checkInjectionReachable(
+        instructions,
+        injectionStartIndex = serializeIndex - 7,
+        skippedTargetIndex = serializeIndex,
+        description = "Product setter",
+    )
+}
+
+private fun checkInjectionReachable(
+    instructions: List<Instruction>,
+    injectionStartIndex: Int,
+    skippedTargetIndex: Int,
+    description: String,
+) {
+    val injectionAddress = instructions.take(injectionStartIndex).sumOf { it.codeUnits }
+    val skippedTargetAddress = instructions.take(skippedTargetIndex).sumOf { it.codeUnits }
+    var address = 0
+    var reachesInjection = false
+    instructions.forEachIndexed { index, instruction ->
+        if (index < injectionStartIndex && instruction is OffsetInstruction) {
+            val targetAddress = address + instruction.codeOffset
+            check(targetAddress != skippedTargetAddress) {
+                "$description: original branch at index $index still skips the injected block."
+            }
+            if (targetAddress == injectionAddress) reachesInjection = true
+        }
+        address += instruction.codeUnits
+    }
+    check(reachesInjection) { "$description: no original branch reaches the injected block." }
 }
 
 private fun verifyPremiumFlag(clazz: ClassDef) {
