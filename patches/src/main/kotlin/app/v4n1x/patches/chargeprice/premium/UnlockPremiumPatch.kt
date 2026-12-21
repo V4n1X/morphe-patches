@@ -62,7 +62,7 @@ val unlockPremiumPatch = bytecodePatch(
                 sget-object v2, Lfr/chargeprice/core/internal/model/local/user/UserSettings${'$'}Product;->MOBILE_PREMIUM:Lfr/chargeprice/core/internal/model/local/user/UserSettings${'$'}Product;
                 invoke-virtual {v0, v2}, Ljava/util/ArrayList;->contains(Ljava/lang/Object;)Z
                 move-result v1
-                if-eqz v1, :already_present
+                if-nez v1, :already_present
                 invoke-virtual {v0, v2}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
             """.trimIndent(),
             ExternalLabel("already_present", productsMethod.getInstruction(returnIndex)),

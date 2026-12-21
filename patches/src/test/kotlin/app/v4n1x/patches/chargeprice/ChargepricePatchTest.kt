@@ -17,6 +17,7 @@ import com.android.tools.smali.dexlib2.Opcodes
 import com.android.tools.smali.dexlib2.dexbacked.DexBackedDexFile
 import com.android.tools.smali.dexlib2.iface.ClassDef
 import com.android.tools.smali.dexlib2.iface.instruction.Instruction
+import com.android.tools.smali.dexlib2.iface.instruction.OffsetInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.formats.Instruction11n
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
@@ -194,7 +195,7 @@ private fun verifyPremiumProducts(clazz: ClassDef) {
         Opcode.SGET_OBJECT,
         Opcode.INVOKE_VIRTUAL,
         Opcode.MOVE_RESULT,
-        Opcode.IF_EQZ,
+        Opcode.IF_NEZ,
         Opcode.INVOKE_VIRTUAL,
     )) { "Product getter was not patched before return: ${tail.map { it.opcode }}" }
     val product = (tail[0] as ReferenceInstruction).reference as FieldReference
@@ -203,6 +204,14 @@ private fun verifyPremiumProducts(clazz: ClassDef) {
     check(contains.definingClass == "Ljava/util/ArrayList;" && contains.name == "contains")
     val add = (tail[4] as ReferenceInstruction).reference as MethodReference
     check(add.definingClass == "Ljava/util/ArrayList;" && add.name == "add")
+    val branchIndex = returnIndex - 2
+    val branchAddress = instructions.take(branchIndex).sumOf { it.codeUnits }
+    val branch = instructions[branchIndex] as OffsetInstruction
+    val returnAddress = instructions.take(returnIndex).sumOf { it.codeUnits }
+    check(branchAddress + branch.codeOffset == returnAddress) {
+        "Product getter contains-guard branch does not target the return instruction " +
+            "(branch=0x${branchAddress.toString(16)}, offset=${branch.codeOffset}, return=0x${returnAddress.toString(16)})."
+    }
 }
 
 private fun verifyPremiumFlag(clazz: ClassDef) {
