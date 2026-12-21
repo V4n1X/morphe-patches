@@ -1,3 +1,9 @@
+## [1.8.2](https://github.com/V4n1X/morphe-patches/compare/v1.8.1...v1.8.2) (2026-12-21)
+
+### 🐛 Bug Fixes
+
+* **chargeprice:** keep premium product through settings sync ([99de9c3](https://github.com/V4n1X/morphe-patches/commit/99de9c3e7c07ae5c3731e498a327a4ec92ef1257))
+
 ## [1.8.1](https://github.com/V4n1X/morphe-patches/compare/v1.8.0...v1.8.1) (2026-12-21)
 
 ### 🐛 Bug Fixes
